@@ -199,6 +199,7 @@ Z rozboru zdrojů a issues oficiální aplikace (GPL-3.0, jen nápady bez převz
 - [x] R13 `0.1.4+7` (Sentry s čitelným textem chyby) ze zdroje `aa6a716`: Google Play alpha přijala build 7 ke kontrole (IN_REVIEW), TestFlight build 7 je VALID, interní testování běží, externí čeká na beta review. Rozšíření pro sdílení vyžaduje iOS 15, protože App Store odmítl přibalenou knihovnu Swift Concurrency.
 - [ ] R14 `0.1.4 (7)` odeslána ke kontrole do App Store (stav WAITING_FOR_REVIEW); Google Play produkce čeká na podmínku 12 testerů po 14 dní v uzavřeném testu.
 - [ ] R15 App Review vrátil `0.1.4` s žádostí o doplnění informací (guideline 2.1): potřebují záznam obrazovky z fyzického iPhonu a popis účelu, přihlášení, služeb a regionů. Přihlášení na iOS se nově otevírá v SFSafariViewController místo výchozího prohlížeče (`0.1.4+8`, build nahrán a připojen k verzi, poznámky pro App Review doplněny). Zbývá záznam z iPhonu přes TestFlight, odpověď v Resolution Center a nové odeslání.
+- [x] R16 `0.1.4+9` s novou ikonou na tmavé dlaždici jako OwnTalk a OwnNotes ze zdroje `184ba2b` (CI prošlo ve všech osmi úlohách). Google Play alpha přijala build 9 ke kontrole spolu s novou ikonou v záznamu obchodu (cs-CZ, en-US), tři skupiny testerů zachované. TestFlight build 9 je v interní i externí skupině, beta review schváleno; build 9 nahradil build 8 u verze `0.1.4` v App Store Connect.
 
 - [x] P03 Repozitář `nks-hub/owndeck` je veřejný; anonymní přístup ověřen, README, licence a štítky zkontrolované, aplikace doplněna do profilu organizace.
 
