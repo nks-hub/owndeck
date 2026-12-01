@@ -31,11 +31,9 @@ def geometry():
             "fill": node.attrib["fill"],
             **{key: float(node.get(key, "0")) for key in ("x", "y", "width", "height", "rx")},
         })
-    background, board, *columns = rectangles
-    if background["id"] != "background" or board["id"] != "board":
-        raise ValueError("The background and board must be the first two rectangles")
-    if board["fill"] != "#ffffff" or any(column["fill"] != background["fill"] for column in columns):
-        raise ValueError("The monochrome mark needs white artwork and background-colored cutouts")
+    ids = [rect["id"] for rect in rectangles]
+    if ids[0] != "background" or "board" not in ids:
+        raise ValueError("The background must come first and a board must follow it")
     return rectangles
 
 
@@ -68,25 +66,33 @@ def write_xml(path, content):
     path.write_text('<?xml version="1.0" encoding="utf-8"?>\n' + content + "\n", encoding="utf-8")
 
 
-def adaptive(rectangles):
-    board = rectangles[1]
-    # The foreground is 48 dp inside the adaptive icon's 108 dp viewport.
-    scale = 48 / (108 * board["width"] / 1024)
-    paths = " ".join(rectangle_path(rect) for rect in rectangles[1:])
-    write_xml(ANDROID / "drawable/ic_launcher_foreground.xml", f'''<vector xmlns:android="http://schemas.android.com/apk/res/android"
+def vector(path, scale, layers):
+    paths = "".join(f'''
+        <path android:fillColor="#FF{fill.removeprefix("#").upper()}" android:fillType="evenOdd"
+            android:pathData="{data}"/>''' for fill, data in layers)
+    write_xml(path, f'''<vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="1024" android:viewportHeight="1024">
     <group android:pivotX="512" android:pivotY="512"
-        android:scaleX="{scale:.9f}" android:scaleY="{scale:.9f}">
-        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
-            android:pathData="{paths}"/>
+        android:scaleX="{scale:.9f}" android:scaleY="{scale:.9f}">{paths}
     </group>
 </vector>''')
+
+
+def adaptive(rectangles):
+    index = next(i for i, rect in enumerate(rectangles) if rect["id"] == "board")
+    board, under, columns = rectangles[index], rectangles[1:index], rectangles[index + 1:]
+    # A 46 dp board keeps the shadow below it inside the 66 dp circle every launcher mask keeps.
+    scale = 46 / (108 * board["width"] / 1024)
+    vector(ANDROID / "drawable/ic_launcher_foreground.xml", scale,
+           [(rect["fill"], rectangle_path(rect)) for rect in [*under, board, *columns]])
+    cutout = " ".join(rectangle_path(rect) for rect in [board, *columns])
+    vector(ANDROID / "drawable/ic_launcher_monochrome.xml", scale, [("#FFFFFF", cutout)])
     write_xml(ANDROID / "values/ic_launcher_colors.xml", f'''<resources>
     <color name="ic_launcher_background">{rectangles[0]["fill"]}</color>
 </resources>''')
     for version in (26, 33):
-        monochrome = '\n    <monochrome android:drawable="@drawable/ic_launcher_foreground"/>' if version >= 33 else ""
+        monochrome = '\n    <monochrome android:drawable="@drawable/ic_launcher_monochrome"/>' if version >= 33 else ""
         write_xml(ANDROID / f"mipmap-anydpi-v{version}/ic_launcher.xml", f'''<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/ic_launcher_background"/>
     <foreground android:drawable="@drawable/ic_launcher_foreground"/>{monochrome}
